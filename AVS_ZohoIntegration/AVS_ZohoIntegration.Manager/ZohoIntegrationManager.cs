@@ -1576,15 +1576,15 @@ namespace AVS_ZohoIntegration.Manager
                             var pais = company.ObtenerPaisEmpresa(log);
 
                             #region Crear/actualizar SN
-                            log.Info($"Verificando existencia del Socio de Negocios en SAP mediante RFC: {rfc}");
-                            sapCardCode = ObtenerCardCodePorRfc(rfc);
+                            log.Info($"Verificando existencia del Socio de Negocios en SAP mediante Id Zoho: {zohoAccountId}");
+                            sapCardCode = ObtenerCardCodePorIdZoho(zohoAccountId);
                             bool existeEnSap = !string.IsNullOrEmpty(sapCardCode);
                             if (!existeEnSap)
-                                log.Info($"El Socio de Negocios NO existe en SAP para el RFC {rfc}. Procediendo a crear...");
+                                log.Info($"El Socio de Negocios NO existe en SAP para el Id Zoho {zohoAccountId}. Procediendo a crear...");
                             else
                                 log.Info($"El Socio de Negocios ya existe en SAP. CardCode asociado: {sapCardCode}. Procediendo a actualizar...");
 
-                            company.ProcesarSocioNegocioDIAPI(fullAccountData, zohoContacts, ref sapCardCode, rfc, existeEnSap, pais, log);
+                            company.ProcesarSocioNegocioDIAPI(fullAccountData, zohoContacts, ref sapCardCode, zohoAccountId, existeEnSap, pais, log);
                             #endregion
 
                             #region Recuperar datos completos de la cotización
@@ -1638,18 +1638,34 @@ namespace AVS_ZohoIntegration.Manager
             }
         }
 
-        private string ObtenerCardCodePorRfc(string rfc)
+        //private string ObtenerCardCodePorRfc(string rfc)
+        //{
+        //    try
+        //    {
+        //        string query = $"SELECT \"CardCode\" FROM OCRD WHERE \"LicTradNum\" = '{rfc}' AND \"CardType\" = 'C'";
+        //        var recordSet = company.ExecuteQuery(query);
+        //        var primerRegistro = recordSet?.FirstOrDefault();
+        //        return primerRegistro != null && primerRegistro.ContainsKey("CardCode") ? primerRegistro["CardCode"]?.ToString() : string.Empty;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        log.Error($"Error consultando RFC {rfc} mediante DI API", ex);
+        //        return string.Empty;
+        //    }
+        //}
+
+        private string ObtenerCardCodePorIdZoho(string id)
         {
             try
             {
-                string query = $"SELECT \"CardCode\" FROM OCRD WHERE \"LicTradNum\" = '{rfc}' AND \"CardType\" = 'C'";
+                string query = $"SELECT \"CardCode\" FROM OCRD WHERE \"U_AVS_ZohoAccId\" = '{id}' AND \"CardType\" = 'C'";
                 var recordSet = company.ExecuteQuery(query);
                 var primerRegistro = recordSet?.FirstOrDefault();
                 return primerRegistro != null && primerRegistro.ContainsKey("CardCode") ? primerRegistro["CardCode"]?.ToString() : string.Empty;
             }
             catch (Exception ex)
             {
-                log.Error($"Error consultando RFC {rfc} mediante DI API", ex);
+                log.Error($"Error consultando Id Zoho {id} mediante DI API", ex);
                 return string.Empty;
             }
         }
