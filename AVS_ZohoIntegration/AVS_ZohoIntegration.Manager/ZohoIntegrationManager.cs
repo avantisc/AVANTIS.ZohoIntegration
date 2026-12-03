@@ -1584,7 +1584,7 @@ namespace AVS_ZohoIntegration.Manager
                             else
                                 log.Info($"El Socio de Negocios ya existe en SAP. CardCode asociado: {sapCardCode}. Procediendo a actualizar...");
 
-                            company.ProcesarSocioNegocioDIAPI(fullAccountData, zohoContacts, ref sapCardCode, zohoAccountId, existeEnSap, pais, log);
+                            company.ProcesarSocioNegocioDIAPI(fullAccountData, zohoContacts, ref sapCardCode, rfc, existeEnSap, pais, log);
                             #endregion
 
                             #region Recuperar datos completos de la cotización
